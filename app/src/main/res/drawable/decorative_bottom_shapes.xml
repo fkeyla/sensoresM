@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Forma verde grande izquierda -->
+    <item
+        android:bottom="0dp"
+        android:left="-50dp"
+        android:width="200dp"
+        android:height="180dp"
+        android:gravity="bottom|left">
+        <shape android:shape="oval">
+            <solid android:color="#4CAF50" />
+        </shape>
+    </item>
+    
+    <!-- Forma verde mediana izquierda -->
+    <item
+        android:bottom="40dp"
+        android:left="80dp"
+        android:width="120dp"
+        android:height="100dp"
+        android:gravity="bottom|left">
+        <shape android:shape="oval">
+            <solid android:color="#66BB6A" />
+        </shape>
+    </item>
+    
+    <!-- Forma teal derecha -->
+    <item
+        android:bottom="-30dp"
+        android:right="-80dp"
+        android:width="250dp"
+        android:height="200dp"
+        android:gravity="bottom|right">
+        <shape android:shape="oval">
+            <solid android:color="#26A69A" />
+        </shape>
+    </item>
+    
+    <!-- Hoja pequeña izquierda superior -->
+    <item
+        android:bottom="120dp"
+        android:left="30dp"
+        android:width="30dp"
+        android:height="25dp"
+        android:gravity="bottom|left">
+        <shape android:shape="oval">
+            <solid android:color="#81C784" />
+        </shape>
+    </item>
+    
+    <!-- Hoja pequeña derecha superior -->
+    <item
+        android:bottom="100dp"
+        android:right="50dp"
+        android:width="25dp"
+        android:height="20dp"
+        android:gravity="bottom|right">
+        <shape android:shape="oval">
+            <solid android:color="#66BB6A" />
+        </shape>
+    </item>
+</layer-list>

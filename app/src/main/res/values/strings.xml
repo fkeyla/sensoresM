@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Sensores</string>
+
+    <!-- Mensajes de validación -->
+    <string name="error_campo_vacio">Este campo es requerido</string>
+    <string name="error_email_invalido">El correo electrónico no es válido</string>
+    <string name="error_password_corta">La contraseña debe tener al menos 6 caracteres</string>
+    <string name="error_password_segura">La contraseña debe incluir mayúsculas, números y caracteres especiales</string>
+    <string name="error_passwords_no_coinciden">Las contraseñas no coinciden</string>
+    <string name="error_conexion">Error de conexión. Verifica tu internet.</string>
+
+    <!-- Títulos de alertas -->
+    <string name="alert_error">Error</string>
+    <string name="alert_exito">¡Éxito!</string>
+    <string name="alert_advertencia">Advertencia</string>
+    <string name="alert_confirmacion">Confirmación</string>
+
+    <!-- Botones -->
+    <string name="btn_aceptar">Aceptar</string>
+    <string name="btn_cancelar">Cancelar</string>
+    <string name="btn_guardar">Guardar</string>
+    <string name="btn_eliminar">Eliminar</string>
+    <string name="btn_continuar">Continuar</string>
+
+    <!-- Sensores -->
+    <string name="select_departamento">Selecciona un departamento</string>
+    <string name="sensor_codigo_hint">Código único del sensor</string>
+    <string name="sensor_tipo">Tipo de sensor</string>
+    <string name="sensor_estado">Estado del sensor</string>
+
+    <!-- Mensajes de confirmación -->
+    <string name="confirmar_eliminar_sensor">¿Estás seguro de eliminar este sensor?</string>
+    <string name="confirmar_eliminar_usuario">¿Estás seguro de eliminar este usuario?</string>
+    <string name="accion_no_reversible">Esta acción no se puede deshacer.</string>
+</resources>

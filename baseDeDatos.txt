@@ -1,0 +1,201 @@
+-- phpMyAdmin SQL Dump
+-- version 5.1.1deb5ubuntu1
+-- https://www.phpmyadmin.net/
+--
+-- Servidor: localhost:3306
+-- Tiempo de generación: 20-11-2025 a las 23:52:21
+-- Versión del servidor: 8.0.43-0ubuntu0.22.04.2
+-- Versión de PHP: 8.1.2-1ubuntu2.22
+
+SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
+START TRANSACTION;
+SET time_zone = "+00:00";
+
+
+/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
+/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
+/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
+/*!40101 SET NAMES utf8mb4 */;
+
+--
+-- Base de datos: `condominio_db`
+--
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `departamentos`
+--
+
+CREATE TABLE `departamentos` (
+  `id_departamento` int NOT NULL,
+  `numero` varchar(10) NOT NULL,
+  `torre` varchar(50) DEFAULT NULL,
+  `fecha_creacion` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Volcado de datos para la tabla `departamentos`
+--
+
+INSERT INTO `departamentos` (`id_departamento`, `numero`, `torre`, `fecha_creacion`) VALUES
+(1, '101', 'Torre A', '2025-11-17 15:17:23'),
+(2, '202', 'Torre B', '2025-11-17 15:17:23');
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `eventos_acceso`
+--
+
+CREATE TABLE `eventos_acceso` (
+  `id_evento` int NOT NULL,
+  `id_sensor` int DEFAULT NULL,
+  `id_usuario` int DEFAULT NULL,
+  `tipo_evento` enum('ACCESO_VALIDO','ACCESO_RECHAZADO','APERTURA_MANUAL','CIERRE_MANUAL') NOT NULL,
+  `resultado` enum('PERMITIDO','DENEGADO') NOT NULL,
+  `fecha_hora` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `sensores`
+--
+
+CREATE TABLE `sensores` (
+  `id_sensor` int NOT NULL,
+  `codigo_sensor` varchar(50) NOT NULL,
+  `id_departamento` int NOT NULL,
+  `id_usuario` int NOT NULL,
+  `tipo` enum('LLAVERO','TARJETA') NOT NULL,
+  `estado` enum('ACTIVO','INACTIVO','PERDIDO','BLOQUEADO') DEFAULT 'ACTIVO',
+  `fecha_alta` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
+  `fecha_baja` timestamp NULL DEFAULT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Volcado de datos para la tabla `sensores`
+--
+
+INSERT INTO `sensores` (`id_sensor`, `codigo_sensor`, `id_departamento`, `id_usuario`, `tipo`, `estado`, `fecha_alta`, `fecha_baja`) VALUES
+(1, 'A1B2C3D4', 1, 1, 'TARJETA', 'ACTIVO', '2025-11-17 15:17:23', NULL),
+(2, 'E5F6G7H8', 1, 2, 'LLAVERO', 'ACTIVO', '2025-11-17 15:17:23', NULL);
+
+-- --------------------------------------------------------
+
+--
+-- Estructura de tabla para la tabla `usuarios`
+--
+
+CREATE TABLE `usuarios` (
+  `id_usuario` int NOT NULL,
+  `id_departamento` int NOT NULL,
+  `nombre` varchar(100) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `password_hash` varchar(255) NOT NULL,
+  `rol` enum('ADMINISTRADOR','OPERADOR') DEFAULT 'OPERADOR',
+  `estado` enum('ACTIVO','INACTIVO','BLOQUEADO') DEFAULT 'ACTIVO',
+  `telefono` varchar(20) DEFAULT NULL,
+  `fecha_creacion` timestamp NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+--
+-- Volcado de datos para la tabla `usuarios`
+--
+
+INSERT INTO `usuarios` (`id_usuario`, `id_departamento`, `nombre`, `email`, `password_hash`, `rol`, `estado`, `telefono`, `fecha_creacion`) VALUES
+(1, 1, 'Admin Departamento', 'admin@depto101.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'ADMINISTRADOR', 'ACTIVO', NULL, '2025-11-17 15:17:23'),
+(2, 1, 'Usuario Normal', 'usuario@depto101.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'OPERADOR', 'ACTIVO', NULL, '2025-11-17 15:17:23');
+
+--
+-- Índices para tablas volcadas
+--
+
+--
+-- Indices de la tabla `departamentos`
+--
+ALTER TABLE `departamentos`
+  ADD PRIMARY KEY (`id_departamento`);
+
+--
+-- Indices de la tabla `eventos_acceso`
+--
+ALTER TABLE `eventos_acceso`
+  ADD PRIMARY KEY (`id_evento`),
+  ADD KEY `id_sensor` (`id_sensor`),
+  ADD KEY `id_usuario` (`id_usuario`);
+
+--
+-- Indices de la tabla `sensores`
+--
+ALTER TABLE `sensores`
+  ADD PRIMARY KEY (`id_sensor`),
+  ADD UNIQUE KEY `codigo_sensor` (`codigo_sensor`),
+  ADD KEY `id_departamento` (`id_departamento`),
+  ADD KEY `id_usuario` (`id_usuario`);
+
+--
+-- Indices de la tabla `usuarios`
+--
+ALTER TABLE `usuarios`
+  ADD PRIMARY KEY (`id_usuario`),
+  ADD UNIQUE KEY `email` (`email`),
+  ADD KEY `id_departamento` (`id_departamento`);
+
+--
+-- AUTO_INCREMENT de las tablas volcadas
+--
+
+--
+-- AUTO_INCREMENT de la tabla `departamentos`
+--
+ALTER TABLE `departamentos`
+  MODIFY `id_departamento` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT de la tabla `eventos_acceso`
+--
+ALTER TABLE `eventos_acceso`
+  MODIFY `id_evento` int NOT NULL AUTO_INCREMENT;
+
+--
+-- AUTO_INCREMENT de la tabla `sensores`
+--
+ALTER TABLE `sensores`
+  MODIFY `id_sensor` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- AUTO_INCREMENT de la tabla `usuarios`
+--
+ALTER TABLE `usuarios`
+  MODIFY `id_usuario` int NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=3;
+
+--
+-- Restricciones para tablas volcadas
+--
+
+--
+-- Filtros para la tabla `eventos_acceso`
+--
+ALTER TABLE `eventos_acceso`
+  ADD CONSTRAINT `eventos_acceso_ibfk_1` FOREIGN KEY (`id_sensor`) REFERENCES `sensores` (`id_sensor`),
+  ADD CONSTRAINT `eventos_acceso_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`);
+
+--
+-- Filtros para la tabla `sensores`
+--
+ALTER TABLE `sensores`
+  ADD CONSTRAINT `sensores_ibfk_1` FOREIGN KEY (`id_departamento`) REFERENCES `departamentos` (`id_departamento`),
+  ADD CONSTRAINT `sensores_ibfk_2` FOREIGN KEY (`id_usuario`) REFERENCES `usuarios` (`id_usuario`);
+
+--
+-- Filtros para la tabla `usuarios`
+--
+ALTER TABLE `usuarios`
+  ADD CONSTRAINT `usuarios_ibfk_1` FOREIGN KEY (`id_departamento`) REFERENCES `departamentos` (`id_departamento`);
+COMMIT;
+
+/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
+/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
+/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
