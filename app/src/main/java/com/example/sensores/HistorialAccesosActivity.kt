@@ -1,7 +1,7 @@
 package com.example.sensores
 
 import android.os.Bundle
-import android.widget.ArrayAdapter
+import android.view.View
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
@@ -15,7 +15,8 @@ class HistorialAccesosActivity : AppCompatActivity() {
 
     private lateinit var listViewHistorial: ListView
     private lateinit var accessCountText: TextView
-    private val eventosList = ArrayList<String>()
+    private lateinit var emptyStateLayout: LinearLayout
+    private val eventosList = ArrayList<EventoAcceso>()
     private val client = OkHttpClient()
     private var idDepartamento: String = ""
 
@@ -25,6 +26,7 @@ class HistorialAccesosActivity : AppCompatActivity() {
 
         listViewHistorial = findViewById(R.id.listViewHistorial)
         accessCountText = findViewById(R.id.accessCountText)
+        emptyStateLayout = findViewById(R.id.emptyStateLayout)
 
         val refreshButton = findViewById<LinearLayout>(R.id.refreshHistorialButton)
         refreshButton.setOnClickListener { getHistorialAccesos() }
@@ -106,26 +108,28 @@ class HistorialAccesosActivity : AppCompatActivity() {
                                 eventosList.clear()
 
                                 if (eventos.length() == 0) {
-                                    eventosList.add("No hay eventos de acceso registrados.")
+                                    listViewHistorial.visibility = View.GONE
+                                    emptyStateLayout.visibility = View.VISIBLE
                                 } else {
+                                    listViewHistorial.visibility = View.VISIBLE
+                                    emptyStateLayout.visibility = View.GONE
+                                    
                                     for (i in 0 until eventos.length()) {
                                         val evento = eventos.getJSONObject(i)
-                                        val fecha = evento.getString("fecha_hora")
-                                        val tipo = evento.getString("tipo_evento")
-                                        val resultado = evento.getString("resultado")
-                                        val sensor = evento.getString("codigo_sensor")
-                                        val usuario = evento.getString("nombre_usuario")
-
                                         eventosList.add(
-                                            "$fecha - $tipo - $resultado\n" +
-                                                    "Sensor: $sensor\nUsuario: $usuario"
+                                            EventoAcceso(
+                                                fechaHora = evento.getString("fecha_hora"),
+                                                tipoEvento = evento.getString("tipo_evento"),
+                                                resultado = evento.getString("resultado"),
+                                                sensor = evento.getString("codigo_sensor"),
+                                                usuario = evento.getString("nombre_usuario")
+                                            )
                                         )
                                     }
                                 }
 
-                                val adapter = ArrayAdapter(
+                                val adapter = EventoAccesoAdapter(
                                     this@HistorialAccesosActivity,
-                                    android.R.layout.simple_list_item_1,
                                     eventosList
                                 )
                                 listViewHistorial.adapter = adapter

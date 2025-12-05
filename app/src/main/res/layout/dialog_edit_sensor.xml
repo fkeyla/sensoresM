@@ -126,7 +126,7 @@
             android:layout_height="wrap_content"
             android:orientation="horizontal"
             android:gravity="center_vertical"
-            android:layout_marginBottom="20dp">
+            android:layout_marginBottom="16dp">
 
             <TextView
                 android:layout_width="wrap_content"
@@ -143,6 +143,37 @@
                 android:layout_weight="1"
                 android:background="@drawable/spinner_rounded_cyan"
                 android:popupBackground="#1e2d3d" />
+        </LinearLayout>
+
+        <!-- Usuario asignado - Selector para cambiar dueño -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Asignado a"
+                android:textSize="14sp"
+                android:textColor="#B0BEC5"
+                android:layout_marginBottom="8dp" />
+
+            <Spinner
+                android:id="@+id/usuarioSpinner"
+                android:layout_width="match_parent"
+                android:layout_height="46dp"
+                android:background="@drawable/spinner_rounded_cyan"
+                android:popupBackground="#1e2d3d" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Selecciona el usuario al que se asignará este sensor"
+                android:textSize="11sp"
+                android:textColor="#78909C"
+                android:layout_marginTop="4dp" />
         </LinearLayout>
 
         <!-- Zona de peligro - Diseño compacto -->

@@ -1,8 +1,10 @@
 package com.example.sensores
 
 import android.os.Bundle
+import android.text.InputType
 import android.widget.Button
 import android.widget.EditText
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
@@ -28,12 +30,27 @@ class DatosUsuarioActivity : AppCompatActivity() {
         val textViewEstado = findViewById<TextView>(R.id.textViewEstado)
         val changePasswordButton = findViewById<Button>(R.id.changePasswordButton)
 
-        // Datos que llegan desde el MainActivity
-        val nombre = intent.getStringExtra("nombre") ?: "---"
-        emailUsuario = intent.getStringExtra("email") ?: "---"
-        val rol = intent.getStringExtra("rol") ?: "---"
-        val estado = intent.getStringExtra("estado") ?: "---"
-        idUsuario = intent.getIntExtra("id_usuario", -1)
+        // Leer de SharedPreferences como respaldo
+        val prefs = getSharedPreferences("usuario", MODE_PRIVATE)
+
+        // Datos que llegan desde el MainActivity o SharedPreferences
+        val nombre = intent.getStringExtra("nombre") 
+            ?: prefs.getString("nombre", "---") 
+            ?: "---"
+        emailUsuario = intent.getStringExtra("email") 
+            ?: prefs.getString("email", "---") 
+            ?: "---"
+        val rol = intent.getStringExtra("rol") 
+            ?: prefs.getString("rol", "---") 
+            ?: "---"
+        val estado = intent.getStringExtra("estado") 
+            ?: prefs.getString("estado", "---") 
+            ?: "---"
+        idUsuario = if (intent.hasExtra("id_usuario")) {
+            intent.getIntExtra("id_usuario", -1)
+        } else {
+            prefs.getInt("id_usuario", -1)
+        }
 
         textViewNombre.text = nombre
         textViewEmail.text = emailUsuario
@@ -95,6 +112,51 @@ class DatosUsuarioActivity : AppCompatActivity() {
         val confirmarEditText = dialogView.findViewById<EditText>(R.id.passwordConfirmarEditText)
         val cancelButton = dialogView.findViewById<Button>(R.id.cancelButton)
         val saveButton = dialogView.findViewById<Button>(R.id.savePasswordButton)
+
+        // Ojitos para mostrar/ocultar contraseñas
+        val toggleActual = dialogView.findViewById<ImageView>(R.id.toggleActualPassword)
+        val toggleNueva = dialogView.findViewById<ImageView>(R.id.toggleNuevaPassword)
+        val toggleConfirmar = dialogView.findViewById<ImageView>(R.id.toggleConfirmarPassword)
+
+        var isActualVisible = false
+        var isNuevaVisible = false
+        var isConfirmarVisible = false
+
+        toggleActual.setOnClickListener {
+            isActualVisible = !isActualVisible
+            if (isActualVisible) {
+                actualEditText.inputType = InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                toggleActual.setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
+            } else {
+                actualEditText.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                toggleActual.setImageResource(android.R.drawable.ic_menu_view)
+            }
+            actualEditText.setSelection(actualEditText.text.length)
+        }
+
+        toggleNueva.setOnClickListener {
+            isNuevaVisible = !isNuevaVisible
+            if (isNuevaVisible) {
+                nuevaEditText.inputType = InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                toggleNueva.setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
+            } else {
+                nuevaEditText.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                toggleNueva.setImageResource(android.R.drawable.ic_menu_view)
+            }
+            nuevaEditText.setSelection(nuevaEditText.text.length)
+        }
+
+        toggleConfirmar.setOnClickListener {
+            isConfirmarVisible = !isConfirmarVisible
+            if (isConfirmarVisible) {
+                confirmarEditText.inputType = InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                toggleConfirmar.setImageResource(android.R.drawable.ic_menu_close_clear_cancel)
+            } else {
+                confirmarEditText.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+                toggleConfirmar.setImageResource(android.R.drawable.ic_menu_view)
+            }
+            confirmarEditText.setSelection(confirmarEditText.text.length)
+        }
 
         val dialog = AlertDialog.Builder(this)
             .setView(dialogView)

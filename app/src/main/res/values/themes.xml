@@ -1,8 +1,19 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Base application theme. -->
-    <style name="Base.Theme.Sensores" parent="Theme.Material3.DayNight.NoActionBar">
-        <!-- Customize your light theme here. -->
-        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    <style name="Base.Theme.Sensores" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Colores principales -->
+        <item name="colorPrimary">#26A69A</item>
+        <item name="colorPrimaryVariant">#1E8E7E</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        
+        <!-- Fondo oscuro -->
+        <item name="android:colorBackground">#1a2332</item>
+        <item name="colorSurface">#1a2332</item>
+        
+        <!-- Textos blancos -->
+        <item name="android:textColorPrimary">#FFFFFF</item>
+        <item name="android:textColorSecondary">#B0BEC5</item>
+        <item name="android:textColor">#FFFFFF</item>
     </style>
 
     <style name="Theme.Sensores" parent="Base.Theme.Sensores" />

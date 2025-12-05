@@ -22,7 +22,7 @@ class ManageSensoresActivity : AppCompatActivity() {
     private lateinit var sensorCountText: TextView
     private lateinit var emptyStateLayout: LinearLayout
 
-    private val sensoresList = ArrayList<String>()
+    private val sensoresList = ArrayList<JSONObject>()
     private val client = OkHttpClient()
     private var sensoresJsonArray: JSONArray = JSONArray()
     private var adminId: String = ""
@@ -324,24 +324,13 @@ class ManageSensoresActivity : AppCompatActivity() {
                                     emptyStateLayout.visibility = View.GONE
                                     sensoresListView.visibility = View.VISIBLE
 
+                                    sensoresList.clear()
                                     for (i in 0 until sensores.length()) {
-                                        val s = sensores.getJSONObject(i)
-                                        val codigo = s.optString("codigo_sensor", "")
-                                        val tipo = s.optString("tipo", "")
-                                        val estado = s.optString("estado", "")
-
-                                        val usuario = s.optString("nombre_usuario", "")
-                                            .ifBlank { "Sin usuario asignado" }
-
-                                        sensoresList.add(
-                                            "$codigo - $tipo - $estado\n" +
-                                                    "Usuario: $usuario"
-                                        )
+                                        sensoresList.add(sensores.getJSONObject(i))
                                     }
 
-                                    sensoresListView.adapter = ArrayAdapter(
+                                    sensoresListView.adapter = SensorAdapter(
                                         this@ManageSensoresActivity,
-                                        android.R.layout.simple_list_item_1,
                                         sensoresList
                                     )
 
@@ -375,17 +364,20 @@ class ManageSensoresActivity : AppCompatActivity() {
 
         val sensorInfoText = dialogView.findViewById<TextView>(R.id.sensorInfoText)
         val estadoSpinner = dialogView.findViewById<Spinner>(R.id.estadoSpinner)
+        val usuarioSpinner = dialogView.findViewById<Spinner>(R.id.usuarioSpinner)
         val deleteButton = dialogView.findViewById<Button>(R.id.deleteSensorButton)
         val saveButton = dialogView.findViewById<Button>(R.id.saveButton)
         val cancelButton = dialogView.findViewById<Button>(R.id.cancelButton)
 
+        val idSensor = sensor.getInt("id_sensor")
         val codigoSensor = sensor.optString("codigo_sensor", "")
         val tipoSensor = sensor.optString("tipo", "")
-        val usuario = sensor.optString("nombre_usuario", "")
-            .ifBlank { "Sin usuario asignado" }
+        val usuarioActual = sensor.optString("nombre_usuario", "").ifBlank { "Sin asignar" }
+        val idUsuarioActual = sensor.optInt("id_usuario", -1)
 
-        sensorInfoText.text = "Sensor: $codigoSensor ($tipoSensor)\nUsuario: $usuario"
+        sensorInfoText.text = "Sensor: $codigoSensor ($tipoSensor)"
 
+        // Configurar spinner de estados
         val estados = arrayOf("ACTIVO", "INACTIVO", "PERDIDO", "BLOQUEADO")
         estadoSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, estados)
 
@@ -394,6 +386,34 @@ class ManageSensoresActivity : AppCompatActivity() {
         if (index < 0) index = 0
         estadoSpinner.setSelection(index)
 
+        // Cargar usuarios para el spinner
+        val prefs = getSharedPreferences("usuario", MODE_PRIVATE)
+        val adminIdInt = prefs.getInt("id_usuario", -1)
+
+        cargarUsuarios(adminIdInt) { nombres, ids ->
+            if (nombres.isEmpty()) {
+                usuarioSpinner.adapter = ArrayAdapter(
+                    this,
+                    android.R.layout.simple_spinner_dropdown_item,
+                    listOf(usuarioActual)
+                )
+                usuarioSpinner.tag = listOf(idUsuarioActual)
+            } else {
+                usuarioSpinner.adapter = ArrayAdapter(
+                    this,
+                    android.R.layout.simple_spinner_dropdown_item,
+                    nombres
+                )
+                usuarioSpinner.tag = ids
+
+                // Seleccionar el usuario actual
+                val currentIndex = ids.indexOf(idUsuarioActual)
+                if (currentIndex >= 0) {
+                    usuarioSpinner.setSelection(currentIndex)
+                }
+            }
+        }
+
         val dialog = AlertDialog.Builder(this)
             .setView(dialogView)
             .setCancelable(false)
@@ -401,7 +421,14 @@ class ManageSensoresActivity : AppCompatActivity() {
 
         saveButton.setOnClickListener {
             val nuevoEstado = estadoSpinner.selectedItem.toString()
-            updateSensorEstado(sensor.getInt("id_sensor"), nuevoEstado)
+            val usuarioIds = usuarioSpinner.tag as? List<Int> ?: emptyList()
+            val nuevoIdUsuario = if (usuarioIds.isNotEmpty()) {
+                usuarioIds[usuarioSpinner.selectedItemPosition]
+            } else {
+                idUsuarioActual
+            }
+
+            updateSensor(idSensor, nuevoEstado, nuevoIdUsuario)
             dialog.dismiss()
         }
 
@@ -410,33 +437,46 @@ class ManageSensoresActivity : AppCompatActivity() {
         }
 
         deleteButton.setOnClickListener {
-            showConfirmDialog(
-                "Eliminar sensor",
-                "¿Estás seguro de que deseas eliminar el sensor $codigoSensor?\n\nEsta acción no se puede deshacer."
-            ) {
-                deleteSensor(sensor.getInt("id_sensor"))
-                dialog.dismiss()
-            }
+            SweetAlertDialog(this, SweetAlertDialog.WARNING_TYPE)
+                .setTitleText("Eliminar sensor")
+                .setContentText(
+                    "¿Estás seguro de que deseas eliminar el sensor $codigoSensor?\n\n" +
+                    "⚠️ IMPORTANTE: También se eliminará todo el historial de accesos asociado a este sensor.\n\n" +
+                    "Esta acción no se puede deshacer."
+                )
+                .setConfirmText("Eliminar")
+                .setCancelText("Cancelar")
+                .setConfirmButtonBackgroundColor(android.graphics.Color.parseColor("#DD3333"))
+                .setConfirmClickListener { sweetDialog ->
+                    sweetDialog.dismissWithAnimation()
+                    deleteSensor(idSensor)
+                    dialog.dismiss()
+                }
+                .setCancelClickListener { sweetDialog ->
+                    sweetDialog.dismissWithAnimation()
+                }
+                .show()
         }
 
         dialog.show()
     }
 
-    private fun updateSensorEstado(idSensor: Int, estado: String) {
+    private fun updateSensor(idSensor: Int, estado: String, idUsuario: Int) {
         val formBody = FormBody.Builder()
             .add("id_sensor", idSensor.toString())
             .add("estado", estado)
+            .add("id_usuario", idUsuario.toString())
             .build()
 
         val request = Request.Builder()
-            .url("http://34.228.133.35/api/update_sensor_estado.php")
+            .url("http://34.228.133.35/api/update_sensor.php")
             .post(formBody)
             .build()
 
         client.newCall(request).enqueue(object : Callback {
             override fun onFailure(call: Call, e: IOException) {
                 runOnUiThread {
-                    showErrorAlert("Error de conexión", "No se pudo actualizar el estado del sensor.")
+                    showErrorAlert("Error de conexión", "No se pudo actualizar el sensor.")
                 }
             }
 
@@ -453,7 +493,7 @@ class ManageSensoresActivity : AppCompatActivity() {
                         val json = JSONObject(body)
 
                         if (json.optBoolean("success")) {
-                            showSuccessAlert("Actualizado", "El estado del sensor se actualizó correctamente.")
+                            showSuccessAlert("Actualizado", "El sensor se actualizó correctamente.")
                             getSensores()
                         } else {
                             val msg = json.optString("message", "Error al actualizar")
@@ -497,8 +537,15 @@ class ManageSensoresActivity : AppCompatActivity() {
                     try {
                         val json = JSONObject(body)
                         if (json.optBoolean("success")) {
-                            showSuccessAlert("Eliminado", "El sensor ha sido eliminado correctamente.")
+                            val eventosEliminados = json.optInt("eventos_eliminados", 0)
+                            val mensaje = if (eventosEliminados > 0) {
+                                "El sensor ha sido eliminado correctamente.\n\nSe eliminaron $eventosEliminados registros de acceso."
+                            } else {
+                                "El sensor ha sido eliminado correctamente."
+                            }
+                            // Primero actualizar la lista, luego mostrar mensaje
                             getSensores()
+                            showSuccessAlert("Eliminado", mensaje)
                         } else {
                             showErrorAlert(
                                 "No se pudo eliminar",

@@ -90,6 +90,7 @@
                 android:paddingRight="48dp" />
 
             <ImageView
+                android:id="@+id/togglePasswordVisibility"
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:layout_alignParentRight="true"
@@ -97,6 +98,8 @@
                 android:layout_marginRight="16dp"
                 android:src="@android:drawable/ic_menu_view"
                 android:tint="#7B8A9B"
+                android:clickable="true"
+                android:focusable="true"
                 android:contentDescription="Mostrar contraseña" />
         </RelativeLayout>
 

@@ -22,7 +22,7 @@ class ManageUsersActivity : AppCompatActivity() {
     private lateinit var userCountText: TextView
     private lateinit var emptyStateLayout: LinearLayout
 
-    private val usersList = ArrayList<String>()
+    private val usersList = ArrayList<JSONObject>()
     private val client = OkHttpClient()
     private var adminId: String = ""
     private var usuariosJsonArray: JSONArray = JSONArray()
@@ -98,8 +98,25 @@ class ManageUsersActivity : AppCompatActivity() {
         val nombreEditText = dialogView.findViewById<EditText>(R.id.nombreEditText)
         val emailEditText = dialogView.findViewById<EditText>(R.id.emailEditText)
         val passwordEditText = dialogView.findViewById<EditText>(R.id.passwordEditText)
+        val togglePasswordButton = dialogView.findViewById<ImageButton>(R.id.togglePasswordButton)
         val rolSpinner = dialogView.findViewById<Spinner>(R.id.rolSpinner)
         val departamentoSpinner = dialogView.findViewById<Spinner>(R.id.departamentoSpinner)
+        val saveButton = dialogView.findViewById<Button>(R.id.saveButton)
+        val cancelButton = dialogView.findViewById<Button>(R.id.cancelButton)
+
+        // Toggle para mostrar/ocultar contraseña
+        var isPasswordVisible = false
+        togglePasswordButton.setOnClickListener {
+            isPasswordVisible = !isPasswordVisible
+            if (isPasswordVisible) {
+                passwordEditText.inputType = android.text.InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
+                togglePasswordButton.setImageResource(R.drawable.ic_eye)
+            } else {
+                passwordEditText.inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+                togglePasswordButton.setImageResource(R.drawable.ic_eye_off)
+            }
+            passwordEditText.setSelection(passwordEditText.text.length)
+        }
 
         val roles = arrayOf("ADMINISTRADOR", "OPERADOR")
         rolSpinner.adapter = ArrayAdapter(this, android.R.layout.simple_spinner_dropdown_item, roles)
@@ -130,81 +147,78 @@ class ManageUsersActivity : AppCompatActivity() {
 
         val dialog = AlertDialog.Builder(this)
             .setView(dialogView)
+            .setCancelable(false)
             .create()
 
-        dialog.setButton(AlertDialog.BUTTON_POSITIVE, "Agregar") { _, _ -> }
-        dialog.setButton(AlertDialog.BUTTON_NEGATIVE, "Cancelar") { dialogInt, _ ->
-            dialogInt.dismiss()
+        saveButton.setOnClickListener {
+            val nombre = nombreEditText.text?.toString()?.trim() ?: ""
+            val email = emailEditText.text?.toString()?.trim() ?: ""
+            val password = passwordEditText.text?.toString()?.trim() ?: ""
+            val rolSeleccionado = rolSpinner.selectedItem.toString()
+
+            val deptoIds = departamentoSpinner.tag as? List<Int> ?: emptyList()
+            val idDepartamento = if (deptoIds.isNotEmpty())
+                deptoIds[departamentoSpinner.selectedItemPosition]
+            else
+                -1
+
+            // ✅ Validaciones
+            if (nombre.isBlank()) {
+                nombreEditText.error = "Ingresa el nombre"
+                showAlert("Falta información", "Debes ingresar el nombre del usuario.")
+                return@setOnClickListener
+            }
+
+            if (email.isBlank()) {
+                emailEditText.error = "Ingresa el correo"
+                showAlert("Falta información", "Debes ingresar el correo electrónico.")
+                return@setOnClickListener
+            }
+
+            if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+                emailEditText.error = "Correo inválido"
+                showAlert("Correo inválido", "El correo ingresado no parece válido.")
+                return@setOnClickListener
+            }
+
+            if (password.isBlank()) {
+                passwordEditText.error = "Ingresa la contraseña"
+                showAlert("Falta información", "Debes ingresar una contraseña.")
+                return@setOnClickListener
+            }
+
+            if (!esPasswordValida(password)) {
+                passwordEditText.error = "Contraseña insegura"
+                showAlert(
+                    "Contraseña inválida",
+                    "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un caracter especial."
+                )
+                return@setOnClickListener
+            }
+
+            if (idDepartamento == -1) {
+                showAlert(
+                    "Departamento inválido",
+                    "No se pudo obtener el departamento del administrador."
+                )
+                return@setOnClickListener
+            }
+
+            val adminIdInt = prefs.getInt("id_usuario", -1)
+            if (adminIdInt == -1) {
+                showAlert(
+                    "Sesión inválida",
+                    "No se pudo obtener el administrador actual. Vuelve a iniciar sesión."
+                )
+                return@setOnClickListener
+            }
+
+            registrarUsuario(adminIdInt, nombre, email, password, rolSeleccionado, idDepartamento)
+            dialog.dismiss()
         }
 
-        dialog.setOnShowListener {
-            val positive = dialog.getButton(AlertDialog.BUTTON_POSITIVE)
-            positive.setOnClickListener {
-                val nombre = nombreEditText.text?.toString()?.trim() ?: ""
-                val email = emailEditText.text?.toString()?.trim() ?: ""
-                val password = passwordEditText.text?.toString()?.trim() ?: ""
-                val rolSeleccionado = rolSpinner.selectedItem.toString()
-
-                val deptoIds = departamentoSpinner.tag as? List<Int> ?: emptyList()
-                val idDepartamento = if (deptoIds.isNotEmpty())
-                    deptoIds[departamentoSpinner.selectedItemPosition]
-                else
-                    -1
-
-                // ✅ Validaciones
-                if (nombre.isBlank()) {
-                    nombreEditText.error = "Ingresa el nombre"
-                    showAlert("Falta información", "Debes ingresar el nombre del usuario.")
-                    return@setOnClickListener
-                }
-
-                if (email.isBlank()) {
-                    emailEditText.error = "Ingresa el correo"
-                    showAlert("Falta información", "Debes ingresar el correo electrónico.")
-                    return@setOnClickListener
-                }
-
-                if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
-                    emailEditText.error = "Correo inválido"
-                    showAlert("Correo inválido", "El correo ingresado no parece válido.")
-                    return@setOnClickListener
-                }
-
-                if (password.isBlank()) {
-                    passwordEditText.error = "Ingresa la contraseña"
-                    showAlert("Falta información", "Debes ingresar una contraseña.")
-                    return@setOnClickListener
-                }
-
-                if (!esPasswordValida(password)) {
-                    passwordEditText.error = "Contraseña insegura"
-                    showAlert(
-                        "Contraseña inválida",
-                        "La contraseña debe tener al menos 8 caracteres, una mayúscula, una minúscula, un número y un caracter especial."
-                    )
-                    return@setOnClickListener
-                }
-
-                if (idDepartamento == -1) {
-                    showAlert(
-                        "Departamento inválido",
-                        "No se pudo obtener el departamento del administrador."
-                    )
-                    return@setOnClickListener
-                }
-
-                val adminIdInt = prefs.getInt("id_usuario", -1)
-                if (adminIdInt == -1) {
-                    showAlert(
-                        "Sesión inválida",
-                        "No se pudo obtener el administrador actual. Vuelve a iniciar sesión."
-                    )
-                    return@setOnClickListener
-                }
-
-                registrarUsuario(adminIdInt, nombre, email, password, rolSeleccionado, idDepartamento)
-                dialog.dismiss()
-            }
+        cancelButton.setOnClickListener {
+            dialog.dismiss()
         }
 
         dialog.show()
@@ -292,15 +306,11 @@ class ManageUsersActivity : AppCompatActivity() {
                                 usersListView.visibility = View.VISIBLE
 
                                 for (i in 0 until usuarios.length()) {
-                                    val user = usuarios.getJSONObject(i)
-                                    val nombre = user.getString("nombre")
-                                    val email = user.getString("email")
-                                    val rol = user.getString("rol")
-                                    usersList.add("$nombre - $email - $rol")
+                                    usersList.add(usuarios.getJSONObject(i))
                                 }
-                                val adapter = ArrayAdapter(
+
+                                val adapter = UserAdapter(
                                     this@ManageUsersActivity,
-                                    android.R.layout.simple_list_item_1,
                                     usersList
                                 )
                                 usersListView.adapter = adapter
@@ -414,14 +424,20 @@ class ManageUsersActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            val adminIdInt = adminId.toIntOrNull() ?: -1
+            if (adminIdInt <= 0) {
+                showAlert("Error", "Sesión inválida. Vuelve a iniciar sesión.")
+                return@setOnClickListener
+            }
+
             SweetAlertDialog(this, SweetAlertDialog.WARNING_TYPE)
                 .setTitleText("Eliminar usuario")
-                .setContentText("¿Seguro que deseas eliminar a ${user.getString("nombre")}?")
+                .setContentText("¿Seguro que deseas eliminar a ${user.optString("nombre", "este usuario")}?")
                 .setConfirmText("Eliminar")
                 .setCancelText("Cancelar")
                 .setConfirmClickListener { d ->
                     d.dismissWithAnimation()
-                    eliminarUsuario(adminId.toInt(), user.getInt("id_usuario"))
+                    eliminarUsuario(adminIdInt, user.optInt("id_usuario", -1))
                     dialog.dismiss()
                 }
                 .setCancelClickListener { d -> d.dismissWithAnimation() }
@@ -494,19 +510,34 @@ class ManageUsersActivity : AppCompatActivity() {
             }
 
             override fun onResponse(call: Call, response: Response) {
-                val json = JSONObject(response.body?.string() ?: "")
+                val body = response.body?.string() ?: ""
                 runOnUiThread {
-                    if (json.optBoolean("success")) {
-                        showSuccessAlert(
-                            "Usuario desactivado",
-                            json.optString("message", "Usuario desactivado correctamente.")
-                        )
-                        getUsers()
-                    } else {
-                        showAlert(
-                            "No se pudo desactivar",
-                            json.optString("message", "Error al desactivar usuario")
-                        )
+                    try {
+                        if (body.isBlank() || !body.trimStart().startsWith("{")) {
+                            showAlert("Error del servidor", "Respuesta inválida del servidor.")
+                            return@runOnUiThread
+                        }
+                        
+                        val json = JSONObject(body)
+                        if (json.optBoolean("success")) {
+                            val mensaje = json.optString("message", "Operación completada")
+                            // Determinar título según si fue eliminado o desactivado
+                            val titulo = if (mensaje.contains("desactivado", ignoreCase = true)) {
+                                "Usuario desactivado"
+                            } else {
+                                "Usuario eliminado"
+                            }
+                            showSuccessAlert(titulo, mensaje)
+                            getUsers()
+                        } else {
+                            showAlert(
+                                "Error",
+                                json.optString("message", "Error al procesar usuario")
+                            )
+                        }
+                    } catch (e: Exception) {
+                        e.printStackTrace()
+                        showAlert("Error", "Error al procesar la respuesta: ${e.message}")
                     }
                 }
             }

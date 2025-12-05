@@ -25,13 +25,23 @@ class MainActivity : AppCompatActivity() {
         val tituloBarrera = findViewById<TextView>(R.id.tituloBarrera)
         val logoutButton = findViewById<LinearLayout>(R.id.logoutButton)
 
-        // Datos desde LoginActivity
-        val rol = intent.getStringExtra("rol") ?: "OPERADOR"
-        val idDepartamento = intent.getIntExtra("id_departamento", 1)
-        val nombre = intent.getStringExtra("nombre") ?: ""
-        val email = intent.getStringExtra("email") ?: ""
-        val estado = intent.getStringExtra("estado") ?: ""
-        val idUsuario = intent.getIntExtra("id_usuario", -1)
+        // Datos desde SharedPreferences (respaldo) o Intent
+        val prefs = getSharedPreferences("usuario", MODE_PRIVATE)
+        
+        val rol = intent.getStringExtra("rol") ?: prefs.getString("rol", "OPERADOR") ?: "OPERADOR"
+        val idDepartamento = if (intent.hasExtra("id_departamento")) {
+            intent.getIntExtra("id_departamento", 1)
+        } else {
+            prefs.getInt("id_departamento", 1)
+        }
+        val nombre = intent.getStringExtra("nombre") ?: prefs.getString("nombre", "") ?: ""
+        val email = intent.getStringExtra("email") ?: prefs.getString("email", "") ?: ""
+        val estado = intent.getStringExtra("estado") ?: prefs.getString("estado", "") ?: ""
+        val idUsuario = if (intent.hasExtra("id_usuario")) {
+            intent.getIntExtra("id_usuario", -1)
+        } else {
+            prefs.getInt("id_usuario", -1)
+        }
 
         welcomeTextView.text = "Bienvenido, $nombre"
 

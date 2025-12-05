@@ -120,18 +120,36 @@
                 android:letterSpacing="0.1"
                 android:layout_marginBottom="8dp" />
 
-            <EditText
-                android:id="@+id/passwordEditText"
+            <FrameLayout
                 android:layout_width="match_parent"
-                android:layout_height="50dp"
-                android:background="@drawable/input_field_dark"
-                android:hint="Mínimo 8 caracteres"
-                android:textColorHint="#5A6A7A"
-                android:inputType="textPassword"
-                android:textSize="15sp"
-                android:paddingHorizontal="16dp"
-                android:textColor="#FFFFFF"
-                android:layout_marginBottom="16dp" />
+                android:layout_height="wrap_content"
+                android:layout_marginBottom="16dp">
+
+                <EditText
+                    android:id="@+id/passwordEditText"
+                    android:layout_width="match_parent"
+                    android:layout_height="50dp"
+                    android:background="@drawable/input_field_dark"
+                    android:hint="Mínimo 8 caracteres"
+                    android:textColorHint="#5A6A7A"
+                    android:inputType="textPassword"
+                    android:textSize="15sp"
+                    android:paddingHorizontal="16dp"
+                    android:paddingEnd="48dp"
+                    android:textColor="#FFFFFF" />
+
+                <ImageButton
+                    android:id="@+id/togglePasswordButton"
+                    android:layout_width="40dp"
+                    android:layout_height="40dp"
+                    android:layout_gravity="end|center_vertical"
+                    android:layout_marginEnd="8dp"
+                    android:background="?attr/selectableItemBackgroundBorderless"
+                    android:src="@drawable/ic_eye_off"
+                    android:contentDescription="Mostrar contraseña"
+                    app:tint="#7B8A9B" />
+
+            </FrameLayout>
 
             <!-- Grid de 2 columnas para rol y departamento -->
             <LinearLayout
